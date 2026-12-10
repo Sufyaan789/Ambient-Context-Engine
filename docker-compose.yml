@@ -1,0 +1,37 @@
+services:
+  ace-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ace-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      BACKEND_HOST: "0.0.0.0"
+      BACKEND_PORT: "8000"
+      CHROMA_DB_PATH: "/data/chroma"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ace_chroma_data:/data/chroma
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request, sys; r = urllib.request.urlopen('[http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)', timeout=4); sys.exit(0 if r.status == 200 else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  ace_chroma_data:
+    driver: local
